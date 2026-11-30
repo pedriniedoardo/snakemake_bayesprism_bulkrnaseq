@@ -1,0 +1,24 @@
+executor: slurm
+jobs: 30
+software-deployment-method: conda
+conda-base-path: /home/pedrini.edoardo/miniconda3
+rerun-incomplete: true
+keep-going: true
+latency-wait: 60
+
+default-resources:
+    mem_mb: 5000
+    slurm_account: "pedrini.edoardo"
+
+set-threads:
+    runBayesPrism00: 8
+    runBayesPrism01: 70
+    runBayesPrism02: 8
+
+set-resources:
+    runBayesPrism00:
+        mem_mb: 128000
+    runBayesPrism01:
+        mem_mb: 256000
+    runBayesPrism02:
+        mem_mb: 128000

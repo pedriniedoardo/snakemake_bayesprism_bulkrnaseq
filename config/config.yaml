@@ -1,0 +1,33 @@
+# ---- environment ---------------------------------------------------------
+# existing pixi env + renv library (BayesPrism 2.2.2), borrowed from the reference pipeline
+renv_project: "/beegfs/scratch/ric.cosr/pedrini.edoardo/project_edoardo/260216_visium_brain_absinta/analysis/analysis_R45_pixi"
+conda_env: "/beegfs/scratch/ric.cosr/pedrini.edoardo/project_edoardo/260216_visium_brain_absinta/analysis/analysis_R45_pixi/.pixi/envs/default"
+
+# ---- inputs --------------------------------------------------------------
+# one row per bulk dataset: columns "dataset" and "counts"
+datasets: "config/datasets.tsv"
+# gene id used in the bulk matrices: "symbol" or "ensembl"
+gene_id_type: "ensembl"
+# gene annotation table (data.frame with gene_id, gene_name, gene_biotype)
+LUT_input: "/beegfs/scratch/ric.cosr/pedrini.edoardo/project_edoardo/250627_visium_spinal_absinta/out/object/test/LUT_genes_GRCh38_AH119325.rds"
+
+# ---- sc/snRNA-seq references ---------------------------------------------
+# every dataset is run against every entry (e.g. add a "fine" resolution entry)
+references:
+  l2:
+    sce: "/beegfs/scratch/ric.cosr/pedrini.edoardo/project_edoardo/220501_scRNAseq_MSbrain_Absinta/out/object/revision/120_WMCX_ManualClean4_harmonySkipIntegration_AllSoupX_4000_AnnotationSCType_manualAnnotation.rds"
+    assay: "RNA"
+    col_type: "expertAnno.l2"    # cell type labels
+    col_state: "expertAnno.l2"   # cell state labels (same as col_type if no substates)
+    key: null                    # malignant cell type label, for tumour data only
+
+# ---- gene filtering ------------------------------------------------------
+species: "hs"                    # "hs" or "mm"
+# for mouse drop "MALAT1": https://github.com/Danko-Lab/BayesPrism/issues/89
+# remove "chrX"/"chrY" only if sex is matched between reference and bulk
+gene_groups_remove: ["Rb", "Mrp", "other_Rb", "chrM", "MALAT1", "chrX", "chrY"]
+exp_cells: 5
+gene_biotypes_keep: ["protein_coding", "IG_C_gene", "TR_C_gene", "TR_J_gene"]
+
+# ---- output --------------------------------------------------------------
+dir_output: "results/"

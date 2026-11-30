@@ -1,0 +1,28 @@
+# BayesPrism deconvolution of bulk RNA-seq
+
+import os
+import pandas as pd
+
+configfile: "config/config.yaml"
+
+DATASETS = pd.read_csv(config["datasets"], sep="\t", comment="#", dtype=str).set_index("dataset")
+if not DATASETS.index.is_unique:
+    raise ValueError("duplicated dataset names in " + config["datasets"])
+
+REFERENCES = list(config["references"])
+DIR_OUT = os.path.join(config["dir_output"], "")
+
+wildcard_constraints:
+    dataset = "[A-Za-z0-9_.-]+",
+    reference = "[A-Za-z0-9_.-]+"
+
+include: "rules/BayesPrism.smk"
+
+rule all:
+    default_target: True
+    input:
+        expand(
+            [DIR_OUT + "{dataset}/{reference}/theta_fraction.tsv",
+             DIR_OUT + "{dataset}/{reference}/list_expression.rds"],
+            dataset=DATASETS.index, reference=REFERENCES
+        )
