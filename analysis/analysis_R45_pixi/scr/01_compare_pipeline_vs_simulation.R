@@ -12,6 +12,8 @@
 # libraries ---------------------------------------------------------------
 library(tidyverse)
 library(Matrix)
+library(pals)
+library(scales)
 
 # settings ----------------------------------------------------------------
 # names as in config/datasets.yaml and config/config.yaml
@@ -177,11 +179,13 @@ p_global <- ggplot(df_prop, aes(x = expected, y = estimate, color = cell_id)) +
   facet_wrap(~truth_type) +
   coord_fixed() +
   theme_bw() +
+  theme(strip.background = element_blank()) +
   labs(x = "expected fraction", y = "estimated fraction", color = "cell type")
 ggsave(file.path(dir_out, "fraction_scatter_global.pdf"), plot = p_global, width = 13, height = 5)
 
 # scatter plot per cell type, one file per expected value
-for (type in levels(df_prop$truth_type)) {
+# type <- "prop_umi"
+walk(levels(df_prop$truth_type), function(type) {
   p_cell_type <- df_prop %>%
     filter(truth_type == type) %>%
     ggplot(aes(x = expected, y = estimate)) +
@@ -193,12 +197,19 @@ for (type in levels(df_prop$truth_type)) {
               x = -Inf, y = Inf, hjust = -0.1, vjust = 1.2, size = 3) +
     facet_wrap(~cell_id, scales = "free") +
     theme_bw() +
+    theme(strip.background = element_blank()) +
     labs(title = type, x = "expected fraction", y = "estimated fraction")
   ggsave(file.path(dir_out, paste0("fraction_scatter_cell_type_", type, ".pdf")),
-            plot = p_cell_type, width = 12, height = 8)
-}
+         plot = p_cell_type, width = 12, height = 8)
+})
 
 # composition per sample, expected and estimated side by side
+# define the color palette
+color_id <- tableau20(length(unique(df_prop$cell_id)))
+names(color_id) <- unique(df_prop$cell_id %>% unlist())
+
+# show_col(color_id)
+
 p_bar <- bind_rows(
   df_prop %>% transmute(sample, cell_id, source = as.character(truth_type), prop = expected),
   estimate %>% transmute(sample, cell_id, source = "estimate", prop = estimate)
@@ -206,8 +217,10 @@ p_bar <- bind_rows(
   mutate(source = factor(source, levels = c("estimate", levels(df_prop$truth_type)))) %>%
   ggplot(aes(x = source, y = prop, fill = cell_id)) +
   geom_col() +
+  scale_fill_manual(values = color_id) +
   facet_wrap(~sample, ncol = 5) +
   theme_bw() +
+  theme(strip.background = element_blank()) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
   labs(x = NULL, y = "fraction", fill = "cell type")
 ggsave(file.path(dir_out, "fraction_barplot_sample.pdf"), plot = p_bar, width = 14, height = 14)
@@ -216,9 +229,17 @@ ggsave(file.path(dir_out, "fraction_barplot_sample.pdf"), plot = p_bar, width = 
 # estimated and expected values are both counts, compared per sample x cell type
 # on the log2(x + 1) scale. Pairs absent in the simulation have no expected
 # profile and are skipped. Pearson on raw counts is driven by the top genes
+# cell_type <- "OLIGO"
 stat_expression <- map_dfr(cell_types, function(cell_type) {
+  # check the progress
+  print(cell_type)
+  
   mat <- list_expression[[cell_type]]
+  # s <- "Sample-1"
   map_dfr(samples, function(s) {
+    # check the progress
+    # print(s)
+    
     id <- paste(s, cell_type, sep = "|")
     if (!id %in% colnames(truth_expression)) return(NULL)
 
@@ -249,8 +270,10 @@ stat_expression <- stat_expression %>%
 stat_expression_cell_type <- stat_expression %>%
   group_by(cell_id) %>%
   summarise(n_samples = n(),
-            across(c(pearson_log, spearman, rmse_log, n_cells),
-                   ~ median(.x, na.rm = TRUE), .names = "median_{.col}"),
+            across(c(pearson_log, spearman, rmse_log, n_cells), function(x){
+              median(x, na.rm = TRUE)
+              },
+              .names = "median_{.col}"),
             .groups = "drop")
 
 print(stat_expression_cell_type, n = Inf)
@@ -276,6 +299,7 @@ p_cor_cells <- ggplot(stat_expression, aes(x = n_cells, y = pearson_log, color =
 ggsave(file.path(dir_out, "expression_correlation_vs_n_cells.pdf"), plot = p_cor_cells, width = 8, height = 5)
 
 # gene level scatter, counts summed across the samples where the cell type is present
+# cell_type <- "OLIGO"
 df_gene <- map_dfr(cell_types, function(cell_type) {
   present <- stat_expression$sample[stat_expression$cell_id == cell_type]
   ids <- paste(present, cell_type, sep = "|")
@@ -286,12 +310,12 @@ df_gene <- map_dfr(cell_types, function(cell_type) {
 })
 
 p_gene <- ggplot(df_gene, aes(x = log2(expected + 1), y = log2(estimate + 1))) +
+  geom_point(alpha = 0.1,shape = 1) +
   geom_bin2d(bins = 100) +
   geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "red") +
-  scale_fill_viridis_c(trans = "log10") +
+  scale_fill_viridis_c(trans = "log10",option = "turbo") +
   facet_wrap(~cell_id) +
   theme_bw() +
+  theme(strip.background = element_blank()) +
   labs(x = "expected, log2(counts + 1)", y = "estimated, log2(counts + 1)", fill = "genes")
 ggsave(file.path(dir_out, "expression_scatter_gene.pdf"), plot = p_gene, width = 12, height = 9)
-
-sessionInfo()

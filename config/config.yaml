@@ -1,4 +1,4 @@
-# human configuration (see "Changing organism" in README.md)
+# mouse configuration (see "Changing organism" in README.md)
 # the bulk count matrices are listed in config/datasets.yaml
 
 # ======================================================================
@@ -7,21 +7,21 @@
 
 # gene id used in the bulk matrices: "symbol" or "ensembl" (depends on the matrices)
 gene_id_type: "symbol"
-species: "hs"                    # "hs" or "mm"
+species: "mm"                    # "hs" or "mm"
 # gene annotation table (data.frame with gene_id, gene_name, gene_biotype)
-LUT_input: "data/LUT_genes_GRCh38_AH119325.rds"
+LUT_input: "data/LUT_genes_GRCm39_AH119358.rds"
 # gene groups removed before the deconvolution
-# human: "MALAT1" is included in the list
+# mouse: "MALAT1" must NOT be in the list (https://github.com/Danko-Lab/BayesPrism/issues/89)
 # remove "chrX"/"chrY" from the list (keep the genes) only if sex is matched between reference and bulk
-gene_groups_remove: ["Rb", "Mrp", "other_Rb", "chrM", "MALAT1", "chrX", "chrY"]
+gene_groups_remove: ["Rb", "Mrp", "other_Rb", "chrM", "chrX", "chrY"]
 
 # sc/snRNA-seq references: every dataset is run against every entry
 references:
-  human_ref_01:                       # reference name, used in the output path
-    sce: "/beegfs/scratch/ric.cosr/pedrini.edoardo/project_edoardo/240531_scRNAseq_MSSpinal_Absinta/out/object/analysis_R45_pixi/03_sobj_integrated_cleanup_manualAnnotation_subclusterFiltered_v2.rds"
+  mouse_ref_01:                       # reference name, used in the output path
+    sce: "/beegfs/scratch/ric.cosr/ric.bonanomi/edoardo_pedrini/scRNA_SOD_3rd/out/object/R_analysis_R45_pixi/23b_seurat_obj_cleanup_manualAnnotation_subclusterFiltered_reprocessed_collabAnno_RNAnorm.rds"
     assay: "RNA"               # assay with the raw counts
-    col_type: "cell_id"        # cell type labels
-    col_state: "cell_id"       # cell state labels (same as col_type if no substates)
+    col_type: "anno_l0"        # cell type labels
+    col_state: "anno_l0"       # cell state labels (same as col_type if no substates)
     key: null                  # malignant cell type label, for tumour data only
 
 # ======================================================================
