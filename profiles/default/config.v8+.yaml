@@ -12,13 +12,13 @@ default-resources:
 
 set-threads:
     runBayesPrism00: 8
-    runBayesPrism01: 70
+    # runBayesPrism01: set in the rule from the number of samples
     runBayesPrism02: 8
 
 set-resources:
     runBayesPrism00:
-        mem_mb: 128000
+        mem_mb: "min(64000 * attempt, 250000)"   # 64 GB, 128 GB, 
     runBayesPrism01:
-        mem_mb: 256000
+        mem_mb: "min(64000 * attempt, 250000)"   # 64 GB, 128 GB, 
     runBayesPrism02:
-        mem_mb: 128000
+        mem_mb: "min(64000 * attempt, 250000)"   # 64 GB, 128 GB, 

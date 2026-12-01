@@ -8,6 +8,8 @@ metadata/metadata*
 *.knit.md
 
 # folders
+data/
+out/
 .vscode/
 .snakemake/
 benchmarks/

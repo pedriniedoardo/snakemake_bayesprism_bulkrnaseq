@@ -1,0 +1,38 @@
+# R environment of the BayesPrism rules
+# BayesPrism and NMF are installed from source by bayesprism.post-deploy.sh
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+dependencies:
+  - r-base=4.5.2
+  # loaded by the scripts
+  - r-seuratobject=5.2.0
+  # needed to read references with Seurat specific classes (e.g. SCT assay)
+  - r-seurat=5.5.1
+  - r-matrix=1.7_4
+  # BayesPrism dependencies
+  - r-snowfall=1.84_6.3
+  - r-gplots=3.2.0
+  - bioconductor-scran=1.38.0
+  - bioconductor-biocparallel=1.44.0
+  # NMF dependencies
+  - bioconductor-biobase=2.70.0
+  - r-biocmanager
+  - r-registry
+  - r-rngtools
+  - r-cluster
+  - r-stringr
+  - r-digest
+  - r-gridbase
+  - r-colorspace
+  - r-rcolorbrewer
+  - r-foreach
+  - r-doparallel
+  - r-ggplot2
+  - r-reshape2
+  - r-codetools
+  # to compile the source packages
+  - c-compiler
+  - cxx-compiler
+  - make

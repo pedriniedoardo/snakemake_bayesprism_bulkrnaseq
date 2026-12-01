@@ -1,0 +1,32 @@
+# mouse configuration (see "Changing organism" in README.md)
+# the bulk count matrices are listed in config/datasets.yaml
+
+# ======================================================================
+# == organism settings: all of them must refer to the same organism ==
+# ======================================================================
+
+# gene id used in the bulk matrices: "symbol" or "ensembl" (depends on the matrices)
+gene_id_type: "symbol"
+species: "mm"                    # "hs" or "mm"
+# gene annotation table (data.frame with gene_id, gene_name, gene_biotype)
+LUT_input: "data/LUT_genes_GRCm39_AH119358.rds"
+# gene groups removed before the deconvolution
+# mouse: "MALAT1" must NOT be in the list (https://github.com/Danko-Lab/BayesPrism/issues/89)
+# remove "chrX"/"chrY" from the list (keep the genes) only if sex is matched between reference and bulk
+gene_groups_remove: ["Rb", "Mrp", "other_Rb", "chrM", "chrX", "chrY"]
+
+# sc/snRNA-seq references: every dataset is run against every entry
+references:
+  mouse_ref_01:                       # reference name, used in the output path
+    sce: "/beegfs/scratch/ric.cosr/ric.bonanomi/edoardo_pedrini/scRNA_SOD_3rd/out/object/R_analysis_R45_pixi/23b_seurat_obj_cleanup_manualAnnotation_subclusterFiltered_reprocessed_collabAnno_RNAnorm.rds"
+    assay: "RNA"               # assay with the raw counts
+    col_type: "anno_l0"        # cell type labels
+    col_state: "anno_l0"       # cell state labels (same as col_type if no substates)
+    key: null                  # malignant cell type label, for tumour data only
+
+# ======================================================================
+# == settings that do not depend on the organism ==
+# ======================================================================
+exp_cells: 5
+gene_biotypes_keep: ["protein_coding", "IG_C_gene", "TR_C_gene", "TR_J_gene"]
+dir_output: "results/"

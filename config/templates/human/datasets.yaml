@@ -1,0 +1,7 @@
+# input bulk count matrices (human only)
+# one line per count matrix (NOT per sample); use a unique name for each.
+# matrix: raw counts, gene id in the first column, one column per sample (at least 2).
+# more samples of the same cohort go in the same matrix as extra columns.
+datasets:
+  testHuman: "data/sample/00_pBulk_sample_human.tsv"
+  # <dataset_name>: "<path/to/raw_counts.tsv>"
